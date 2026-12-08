@@ -152,7 +152,9 @@ check('owner-supplied props are not re-declared by inject()', () => {
   // so the business share must not shadow it with a constant.
   const api = registered.def.inject('session-1');
   assert.equal('locked' in api, false, 'locked must come from the owner, not inject');
-  assert.deepEqual(Object.keys(api).sort(), ['available', 'directory', 'load', 'select', 'sessionId']);
+  // `setTeamMode` is a business prop the plugin supplies (Agent Teams write
+  // verb); the owner-supplied `locked`/`key`/`id` still must not appear.
+  assert.deepEqual(Object.keys(api).sort(), ['available', 'directory', 'load', 'select', 'sessionId', 'setTeamMode']);
   // the session id rides the injected face so per-session preferences can be
   // keyed by it (the Fast toggle). It must be the id the host handed us.
   assert.equal(api.sessionId, 'session-1', 'inject() forwards the session id');
@@ -408,7 +410,11 @@ check('ISSUE 2: every page list is its own scroller', () => {
   // and the height is capped to the room above the trigger
   assert.match(src, /const roomAbove = typeof window === 'undefined'/, 'room-above computation');
   assert.match(src, /const cappedHeight = Math\.min\(menuHeight, roomAbove\)/, 'height is capped');
-  assert.match(src, /\$\{pane === 'models' \? cappedHeight : 104\}px/, 'capped height applied');
+  // the effort pane grows to TEAM_PANE_H when the Agent Teams row is shown,
+  // otherwise it stays the original 104px; the popover height uses the same
+  // expression so the two always grow together.
+  assert.match(src, /const TEAM_PANE_H = \d+;/, 'Agent Teams pane height constant present');
+  assert.match(src, /\$\{pane === 'models' \? cappedHeight : \(teamSupported \? TEAM_PANE_H : 104\)\}px/, 'capped height applied');
 });
 
 check('ISSUE 3: the knob always settles on a stop on release', () => {

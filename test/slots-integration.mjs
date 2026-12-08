@@ -75,7 +75,11 @@ function openAsar(path) {
   const fd = readFileSync(path);
   const headerSize = fd.readUInt32LE(12);
   const header = JSON.parse(fd.subarray(16, 16 + headerSize).toString('utf8').replace(/\0+$/, ''));
-  const base = 16 + headerSize;
+  /* File data starts on a 4-byte boundary; the stored header length can be a
+   * few bytes short of that. Without the round-up every read is shifted and
+   * JSON.parse of a shipped package.json fails (observed on 0.2.2-rc.5, whose
+   * header length is 3 mod 4). */
+  const base = 16 + Math.ceil(headerSize / 4) * 4;
   const lookup = (entry) => {
     let node = header;
     for (const part of entry.replace(/^\//, '').split('/')) node = node?.files?.[part];
@@ -113,7 +117,9 @@ function shippedVersion() {
   for (const candidate of ['/dsh/package.json', '/package.json']) {
     try {
       const pkg = JSON.parse(asar.read(candidate));
-      if (pkg.name === '@deepseek-ai/dsh' || pkg.name === '@deepseek-ai/dsh-desktop') {
+      /* 0.2.2 renames the shipped desktop package to
+       * `@deepseek-ai/dsh-desktop-runtime`; accept the whole family. */
+      if (typeof pkg.name === 'string' && pkg.name.startsWith('@deepseek-ai/dsh')) {
         return { name: pkg.name, version: pkg.version };
       }
     } catch { /* keep looking */ }
@@ -175,15 +181,18 @@ check('the shipped model-selection package is present', () => {
 if (MODEL_SELECTION) {
   const official = asar.read(MODEL_SELECTION);
 
-  /* Pull the children table the shipped entry declares for the seat. */
+  /* Pull the children table the shipped entry declares for the seat. The
+   * shipped bundle is minified from 0.2.2 on, so `name:` uses backticks and
+   * there may be no spaces — match any quote style and any whitespace. */
   function officialChildrenKeys() {
-    const at = official.indexOf('name: "conversation.input.model"');
-    assert.ok(at > -1, 'the shipped entry registers conversation.input.model');
+    const m0 = official.match(/register\(\{\s*name:\s*[`"']conversation\.input\.model[`"']/);
+    assert.ok(m0, 'the shipped entry registers conversation.input.model');
+    const at = m0.index;
     // scan forward from the registration for a `children: { ... }` object
     const tail = official.slice(at, at + 2000);
     const m = tail.match(/children:\s*\{([\s\S]*?)\}\s*,\s*inject:/);
     assert.ok(m, 'the shipped entry declares a children table before inject()');
-    return [...m[1].matchAll(/"([a-z0-9.\-]+)":\s*\{/gi)].map((x) => x[1]);
+    return [...m[1].matchAll(/["'`]([a-z0-9.\-]+)["'`]:\s*\{/gi)].map((x) => x[1]);
   }
 
   /** The child slots OUR entry declares — must be none. */
@@ -244,9 +253,10 @@ if (MODEL_SELECTION) {
    * moment it is used. Mirroring the shipped plugin's service list is therefore
    * part of the seat contract, not a nicety. */
   function officialInjectList() {
-    const m = official.match(/\n\t*const inject = \[([\s\S]*?)\];/);
+    // minified builds emit `const inject=[...]` (no spaces, backtick strings)
+    const m = official.match(/const inject\s*=\s*\[([\s\S]*?)\]/);
     assert.ok(m, 'the shipped plugin declares its inject list');
-    return [...m[1].matchAll(/"([^"]+)"/g)].map((x) => x[1]);
+    return [...m[1].matchAll(/["'`]([^"'`]+)["'`]/g)].map((x) => x[1]);
   }
 
   function ourInjectList() {
@@ -284,10 +294,12 @@ if (RUNNER) {
   const runner = asar.read(RUNNER);
 
   check('0.2.1 re-ranks dynamic registrations (shadowing is automatic)', () => {
-    // the guard replaces any explicit priority for non-chain slots
-    assert.match(runner, /priority = env\.allocatePriority\(\)/,
+    // the guard replaces any explicit priority for non-chain slots. Minified
+    // shipped bundles drop the spaces and use backticks, so keep the patterns
+    // whitespace- and quote-tolerant.
+    assert.match(runner, /priority\s*=\s*env\.allocatePriority\(\)/,
       'the runner allocates its own shadowing rank');
-    assert.match(runner, /spec === void 0 \|\| spec\.kind !== "chain"/,
+    assert.match(runner, /spec\s*===\s*void 0\s*\|\|\s*spec\.kind\s*!==\s*[`"']chain[`"']/,
       'the re-rank covers every non-chain slot');
   });
 
