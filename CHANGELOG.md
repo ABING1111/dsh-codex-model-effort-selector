@@ -3,6 +3,17 @@
 本项目遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [1.1.4] — 2026-12-08
+
+### 变更
+
+- **Agent Teams 改为独立按钮，放在模型选择器左侧**。原来它和推理滑条共用同一个弹层（面板 138px）；
+  现在挪到座位根节点的行内 flex 里，成为触发器**左边**的一颗 chip（28px 高、8px 圆角、同款 hover），
+  能力探测不变（`useProjection('agentTeam')` 有值且 `remote.agentTeams` 可达才渲染，旧版宿主整颗按钮不出现），
+  点击切换并同步 `aria-checked`。弹层高度回落实测的 104px，状态条的底部偏移也恢复为 6px。
+- **推理强度标签全部改为英文**（任何语言环境下都是）：`Off / Minimal / Light / Medium / High / Extra High / Ultra`。
+  推理面板内的「无档位」提示、Ultra 警示、Fast 悬浮说明与重置按钮文案也一并改为英文；模型列表仍按界面语言本地化。
+
 ## [1.1.3] — 2026-12-08
 
 ### 新增

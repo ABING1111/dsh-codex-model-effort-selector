@@ -37,9 +37,10 @@ window.__ModuleLoader__.load({
      * `useProjection` (DSH < 0.2.2, or a seat rendered outside a Session). */
     function useNoProjection() { return undefined; }
 
-    /* Effort pane height with the Agent Teams row: the slider ends at 92 and the
-     * 34px row sits at 96, plus 8px of bottom breathing room. */
-    const TEAM_PANE_H = 138;
+    /* Agent Teams used to live in a row under the slider (which needed a taller
+     * 138px pane). It is now a standalone button to the LEFT of the model
+     * selector, so the effort pane is back to its measured 104px and this
+     * constant is gone. */
 
     /* ------------------------------------------------------------------ *
      * Copy
@@ -97,6 +98,16 @@ window.__ModuleLoader__.load({
       low: 'effort.low', medium: 'effort.medium', mid: 'effort.medium',
       high: 'effort.high', xhigh: 'effort.xhigh', 'extra-high': 'effort.xhigh',
       max: 'effort.max', ultra: 'effort.max'
+    };
+    /* Reasoning-effort labels are shown in ENGLISH in every locale (the user
+     * asked for this explicitly). The ladder bucket maps to a fixed English
+     * vocabulary — Codex's own — instead of going through `t()`, so a Chinese UI
+     * still reads Off / Minimal / Light / Medium / High / Extra High / Ultra.
+     * Unknown custom ids fall back to the model's own name. */
+    const EFFORT_LABEL_EN = {
+      'effort.off': 'Off', 'effort.minimal': 'Minimal', 'effort.low': 'Light',
+      'effort.medium': 'Medium', 'effort.high': 'High',
+      'effort.xhigh': 'Extra High', 'effort.max': 'Ultra'
     };
     /* The "Ultra" tier: the one stop that turns the rail violet and raises the
      * quota warning. Keyed on the id, exactly like the original app, so a
@@ -259,15 +270,12 @@ window.__ModuleLoader__.load({
     function sortEfforts(list) {
       return [...(list || [])].sort((a, b) => rank(a.id) - rank(b.id));
     }
-    /** Localised label for an effort; falls back to the model's own name. */
-    function effortLabel(effort, t) {
+    /** English label for an effort; falls back to the model's own name.
+     *  Deliberately NOT localised — effort names are English in every locale. */
+    function effortLabel(effort) {
       if (!effort) return '';
       const key = EFFORT_KEY[String(effort.id).toLowerCase()];
-      if (key) {
-        const translated = t(key);
-        // locale lookup echoes the key back when it is missing
-        if (translated && translated !== key) return translated;
-      }
+      if (key && EFFORT_LABEL_EN[key]) return EFFORT_LABEL_EN[key];
       return effort.name || effort.id;
     }
 
@@ -281,7 +289,7 @@ window.__ModuleLoader__.load({
      *   list row pitch  42.6 -> 30.8  |  list font   14 ->  10.1 cap
      * ------------------------------------------------------------------ */
     const CSS = `
-.${P}-root{position:relative;display:inline-flex;min-width:0;font-family:var(--dsw-font-family);font-size:14px;letter-spacing:0}
+.${P}-root{position:relative;display:inline-flex;align-items:center;gap:4px;min-width:0;font-family:var(--dsw-font-family);font-size:14px;letter-spacing:0}
 /* Containing-block probe: a fixed element at the block's top-left and bottom
    edges, zero-wide and invisible. Its rect is the block itself, so the two
    overlays can be placed with real numbers instead of guessed ancestors. */
@@ -444,22 +452,18 @@ window.__ModuleLoader__.load({
 .${P}-rail.dragging .${P}-fill{transition:none}
 .${P}-rail.dragging{cursor:grabbing}
 .${P}-noeffort{position:absolute;top:65px;left:12px;right:12px;text-align:center;font-size:12px;line-height:26px;color:var(--dsw-alias-label-secondary)}
-/* ---------- Agent Teams row (DSH >= 0.2.2) ----------
-   DSH puts this switch in the model menu's root pane; this plugin's own menu
-   replaces that pane, so the row is re-created here below the slider with the
-   host's own metrics: 34px tall, 13/20 label, 8px inset, --dsw-radius-md, and
-   the interactive hover wash. */
-.${P}-team{position:absolute;left:8px;right:8px;top:96px;display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:34px;padding:0 8px;border-radius:var(--dsw-radius-md);color:var(--dsw-alias-label-primary);font-size:13px;line-height:20px}
-.${P}-teamLabel{display:inline-flex;align-items:center;gap:4px;min-width:0}
-.${P}-teamInfo{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;flex:none;padding:0;color:var(--dsw-alias-label-caption);cursor:help}
-.${P}-teamInfo svg{width:11px;height:11px}
-.${P}-root .${P}-teamSwitch{position:relative;flex:none;width:32px;height:18px;padding:0;border:0;border-radius:999px;background:var(--dsw-alias-interactive-bg-hover-solid,#cfd1d6);cursor:pointer;transition:background .16s ease}
-.${P}-root .${P}-teamSwitch[aria-checked=true]{background:var(--dsw-alias-state-business-primary,#4d6bfe)}
-.${P}-root .${P}-teamSwitch:disabled{opacity:.45;cursor:default}
-.${P}-root .${P}-teamSwitch:focus-visible{outline:2px solid var(--dsw-focus-ring-color,var(--dsw-alias-state-business-primary));outline-offset:2px}
-.${P}-root .${P}-teamSwitch::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.22);transition:transform .16s ease}
-.${P}-root .${P}-teamSwitch[aria-checked=true]::after{transform:translateX(14px)}
-@media (hover:hover){.${P}-team:hover{background:var(--dsw-alias-interactive-bg-hover)}}
+/* ---------- Agent Teams button (DSH >= 0.2.2) ----------
+   A standalone chip to the LEFT of the model selector (it lives in the seat's
+   inline-flex root, before the trigger). Re-created here because DSH puts the
+   switch in the model menu's root pane, which this plugin replaces. Same 28px
+   height / 8px radius / hover wash as the trigger so it reads as a peer. */
+.${P}-teamBtn{display:inline-flex;align-items:center;gap:5px;flex:none;height:28px;padding:0 8px;border-radius:8px;white-space:nowrap;color:var(--dsw-alias-label-caption);font-size:13px!important;transition:color .16s ease,background .16s ease}
+.${P}-teamBtn:hover:not(:disabled){background:var(--dsw-alias-interactive-bg-hover)}
+.${P}-teamBtn:disabled{opacity:.45;cursor:default}
+.${P}-teamBtn svg{width:16px;height:16px;flex:none}
+.${P}-teamBtn.on{color:var(--dsw-alias-state-business-primary,#4d6bfe)}
+.${P}-teamBtn:focus-visible{outline:2px solid var(--dsw-focus-ring-color,var(--dsw-alias-state-business-primary));outline-offset:2px}
+.${P}-teamBtnLabel{display:var(--dsh-composer-model-text-display,inline)}
 @media (prefers-reduced-motion:reduce){
   .${P}-sp{animation-duration:calc(var(--dur,3s) * 2.6)}
   /* the arrival burst is pure decoration; collapse it instead of slowing it,
@@ -570,6 +574,7 @@ body[data-ds-dark-theme] .${P}-root{
       close: 'M6 6l12 12M18 6L6 18',
       search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14ZM20 20l-4-4',
       model: 'M12 3 3 8l9 5 9-5-9-5ZM3 12l9 5 9-5M3 16l9 5 9-5',
+      team: 'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM3 20a6 6 0 0 1 12 0M16.5 5.2a3 3 0 0 1 0 5.6M21 20a5 5 0 0 0-3-4.58',
       bolt: 'M14.4 2Q16 .2 15.8 2.5L15.1 8.5H20.5Q22 8.5 21 9.8L10.7 21.7Q9 23.4 9.2 21.2L10 14.2H4.2Q2.6 14.2 3.6 12.9L14.4 2Z'
     };
     function icon(name, cls) {
@@ -1397,9 +1402,9 @@ body[data-ds-dark-theme] .${P}-root{
 
       /* ---------- render ---------- */
       const currentLabel = efforts.length
-        ? (effortLabel(efforts[index], t) || t('effort'))
+        ? (effortLabel(efforts[index]) || 'Reasoning effort')
         : '';
-      const triggerLabel = effortLabel(efforts.find(e => e.id === savedEffort), t);
+      const triggerLabel = effortLabel(efforts.find(e => e.id === savedEffort));
       const status = error || (state.status === 'error' ? t('failed') : '');
 
       /* Height is computed from the rows actually rendered, so the popover fits
@@ -1559,15 +1564,12 @@ body[data-ds-dark-theme] .${P}-root{
       /* --- effort pane --- */
       const effortView = h('div', {
         className: `${P}-pane ${P}-main${pane !== 'effort' ? ' hidden' : ''}`,
-        inert: pane !== 'effort' ? '' : undefined,
-        /* the Agent Teams row needs 34px more pane; the popover height above
-         * uses the same constant, so both grow together */
-        style: { [`--${P}-main-h`]: `${teamSupported ? TEAM_PANE_H : 104}px` }
+        inert: pane !== 'effort' ? '' : undefined
       },
         h('button', {
           className: `${P}-tool ${P}-fast${fast ? ' active' : ''}`,
           ref: fastBtnRef,
-          'aria-label': t('fast'), 'aria-pressed': fast,
+          'aria-label': '1.5x speed', 'aria-pressed': fast,
           'aria-describedby': 'cmes-fast-tip',
           /* The tooltip CANNOT be a child of this button: the popover's
            * backdrop-filter would make itself the containing block for a fixed
@@ -1589,7 +1591,7 @@ body[data-ds-dark-theme] .${P}-root{
           h('span', { className: `${P}-heading` }, currentLabel || t('choose'), icon('chevron', `${P}-iconSmall`)),
           h('span', { className: `${P}-modelName` }, modelName)),
 
-        h('div', { className: `${P}-warning` }, h('span', null, t('warning'))),
+        h('div', { className: `${P}-warning` }, h('span', null, 'Consumes usage quota faster')),
 
         h('button', {
           className: `${P}-tool ${P}-reset`,
@@ -1597,7 +1599,7 @@ body[data-ds-dark-theme] .${P}-root{
            * `!model?.reasoning` test left the button enabled-but-inert for the
            * common "efforts but no declared default" provider */
           disabled: busy || efforts.length === 0,
-          'aria-label': t('reset'), title: t('reset'),
+          'aria-label': 'Reset to default', title: 'Reset to default',
           onClick: resetToDefault
         }, icon('reset')),
 
@@ -1622,7 +1624,7 @@ body[data-ds-dark-theme] .${P}-root{
                 [`--${P}-pos`]: fraction
               },
               role: 'slider', tabIndex: 0,
-              'aria-label': t('effort'),
+              'aria-label': 'Reasoning effort',
               'aria-valuemin': 0, 'aria-valuemax': efforts.length - 1,
               'aria-valuenow': index, 'aria-valuetext': currentLabel,
               'aria-disabled': busy || disabled,
@@ -1661,35 +1663,24 @@ body[data-ds-dark-theme] .${P}-root{
                     })))
                 : null,
               h('div', { className: `${P}-knob` }))
-          : h('div', { className: `${P}-noeffort` }, t('unsupported')),
+          : h('div', { className: `${P}-noeffort` }, 'This model provides no reasoning effort levels'));
 
-        /* Agent Teams: the switch DSH places in the model menu's root pane,
-         * re-created under the slider. Hidden entirely on hosts without the
-         * capability, so the pane keeps its original 104px shape there. */
-        teamSupported
-          ? h('div', { className: `${P}-team` },
-              h('span', { className: `${P}-teamLabel` },
-                h('span', null, t('team')),
-                h('button', {
-                  type: 'button',
-                  className: `${P}-teamInfo`,
-                  'aria-label': t('teamDesc'),
-                  /* native tooltip: the host's Tooltip primitive portals, and a
-                   * portalled fixed layer inside this composer would resolve
-                   * against the composer's containing block — the exact class of
-                   * bug this build fixes for the popover itself. */
-                  title: t('teamDesc'),
-                  onClick: event => { event.preventDefault(); event.stopPropagation(); }
-                }, icon('info', `${P}-teamInfoIcon`))),
-              h('button', {
-                type: 'button', role: 'switch',
-                className: `${P}-teamSwitch`,
-                'aria-checked': teamEnabled ? 'true' : 'false',
-                'aria-label': t('team'),
-                disabled: Boolean(locked || teamPending),
-                onClick: () => changeTeam(!teamEnabled)
-              }))
-          : null);
+      /* Agent Teams button — a standalone chip placed LEFT of the model
+       * selector. Same capability gate as before: only a root Session on a host
+       * that exposes both the `agentTeam` projection and the `remote.agentTeams`
+       * write verb. On older hosts it is not rendered at all. */
+      const teamButton = teamSupported
+        ? h('button', {
+            type: 'button', role: 'switch',
+            className: `${P}-teamBtn${teamEnabled ? ' on' : ''}`,
+            'aria-checked': teamEnabled ? 'true' : 'false',
+            'aria-label': t('team'), title: t('teamDesc'),
+            disabled: Boolean(locked || teamPending),
+            onClick: () => changeTeam(!teamEnabled)
+          },
+            icon('team', `${P}-teamIcon`),
+            h('span', { className: `${P}-teamBtnLabel` }, t('team')))
+        : null;
 
       return h('div', { className: `${P}-root`, ref: rootRef },
         h('style', null, CSS),
@@ -1697,6 +1688,10 @@ body[data-ds-dark-theme] .${P}-root{
         /* invisible containing-block probe; both fixed layers are placed from
          * its rect (see `containingBox`) */
         h('div', { ref: probeRef, className: `${P}-probe`, 'aria-hidden': true }),
+
+        /* Agent Teams sits to the LEFT of the model selector (before the
+         * trigger, in the seat's inline-flex root) */
+        teamButton,
 
         h('button', {
           className: `${P}-trigger${isPeakId(savedEffort) ? ' peak' : ''}${fast ? ' fast' : ''}`,
@@ -1739,10 +1734,10 @@ body[data-ds-dark-theme] .${P}-root{
 
         h('section', {
           className: classes, ref: popupRef, role: 'dialog',
-          'aria-label': pane === 'models' ? t('model') : t('effort'),
+          'aria-label': pane === 'models' ? t('model') : 'Reasoning effort',
           'aria-hidden': !open, inert: !open ? '' : undefined,
           style: {
-            [`--${P}-height`]: `${pane === 'models' ? cappedHeight : (teamSupported ? TEAM_PANE_H : 104)}px`,
+            [`--${P}-height`]: `${pane === 'models' ? cappedHeight : 104}px`,
             /* the heading ink is stamped here so the effort pane's title picks
              * up the current level's colour */
             [`--${P}-ink`]: inkFor(displayed, dark)
@@ -1751,7 +1746,7 @@ body[data-ds-dark-theme] .${P}-root{
           modelsView,
           effortView,
           busy ? h('div', { className: `${P}-sr`, role: 'status' }, t('busy')) : null,
-          status ? h('div', { className: `${P}-status`, role: 'alert', style: { position: 'absolute', left: 12, right: 12, bottom: teamSupported ? 44 : 6, color: 'var(--dsw-alias-state-error-primary)' } },
+          status ? h('div', { className: `${P}-status`, role: 'alert', style: { position: 'absolute', left: 12, right: 12, bottom: 6, color: 'var(--dsw-alias-state-error-primary)' } },
             h('span', null, status)) : null),
 
         /* THE FAST TOOLTIP — a sibling of the popover, NOT a descendant of it.
@@ -1766,11 +1761,11 @@ body[data-ds-dark-theme] .${P}-root{
           className: `${P}-tip${tipShown ? ' show' : ''}`,
           ref: tipRef, 'aria-hidden': tipShown ? undefined : 'true'
         },
-          h('span', { className: `${P}-tipTitle` }, t('fast')),
-          h('span', null, t('usage')),
+          h('span', { className: `${P}-tipTitle` }, '1.5x speed'),
+          h('span', null, 'Uses more quota'),
           /* the reference card is two lines; the honesty note stays discoverable
            * by assistive tech rather than being deleted outright */
-          h('span', { className: `${P}-sr` }, t('visual'))));
+          h('span', { className: `${P}-sr` }, '(Visual only)')));
     }
 
     /* ================================================================== *

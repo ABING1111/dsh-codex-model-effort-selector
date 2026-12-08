@@ -4,7 +4,7 @@
 > **Codex 桌面版风格「模型 + 推理强度」选择器**：
 > 把输入框上那枚紧凑的模型席按钮，换成 Codex 风格的弹层 —— 一个入口，两块面板。
 
-![version](https://img.shields.io/badge/version-1.1.3-blue?style=flat-square)
+![version](https://img.shields.io/badge/version-1.1.4-blue?style=flat-square)
 ![license](https://img.shields.io/badge/license-MIT-green?style=flat-square)
 ![tests](https://img.shields.io/badge/tests-120%20passing-brightgreen?style=flat-square)
 ![dsh](https://img.shields.io/badge/DSH-0.2.2--rc.5-5b6ef5?style=flat-square)
@@ -74,10 +74,12 @@ DSH 输入框上原本只有一枚很小的模型按钮。本插件用 `priority
   切换对话再切回来仍然是开，收起态也会带一颗 ⚡
 - **重置**按钮：恢复模型默认档位（同时关闭 Fast）。provider 没公布默认值时落在**中间档**，
   所以每个 provider 组都真的会动
-- **多团队协作（Agent Teams）开关**：DSH 0.2.2 起，官方把它放在模型菜单根面板
-  （`conversation.input.model.options` 子槽）；本插件在强度滑条下方重建同一行开关。
-  **能力探测**：`useProjection('agentTeam')` 有值且 `remote.agentTeams` 可达才显示，旧版宿主整行隐藏、面板保持 104px。
+- **多团队协作（Agent Teams）按钮**：DSH 0.2.2 起官方把它放在模型菜单根面板
+  （`conversation.input.model.options` 子槽）；本插件把它做成**模型选择器左边的独立按钮**（28px chip）。
+  **能力探测**：`useProjection('agentTeam')` 有值且 `remote.agentTeams` 可达才显示，旧版宿主整颗按钮不出现。
   写入走官方同一动词 `remote.agentTeams.setEnabled(sessionId, enabled)`
+- **推理强度标签为英文**：`Off / Minimal / Light / Medium / High / Extra High / Ultra`（任何界面语言下都是），
+  推理面板其余文案（无档位提示、Ultra 警示、Fast 悬浮说明、重置）同样为英文
 
 #### Fast 开关的开 / 关对比
 

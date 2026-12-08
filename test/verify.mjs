@@ -410,11 +410,7 @@ check('ISSUE 2: every page list is its own scroller', () => {
   // and the height is capped to the room above the trigger
   assert.match(src, /const roomAbove = typeof window === 'undefined'/, 'room-above computation');
   assert.match(src, /const cappedHeight = Math\.min\(menuHeight, roomAbove\)/, 'height is capped');
-  // the effort pane grows to TEAM_PANE_H when the Agent Teams row is shown,
-  // otherwise it stays the original 104px; the popover height uses the same
-  // expression so the two always grow together.
-  assert.match(src, /const TEAM_PANE_H = \d+;/, 'Agent Teams pane height constant present');
-  assert.match(src, /\$\{pane === 'models' \? cappedHeight : \(teamSupported \? TEAM_PANE_H : 104\)\}px/, 'capped height applied');
+  assert.match(src, /\$\{pane === 'models' \? cappedHeight : 104\}px/, 'capped height applied');
 });
 
 check('ISSUE 3: the knob always settles on a stop on release', () => {
@@ -507,11 +503,12 @@ check('FIX: tooltip visibility is state-driven, and it is placed with real metri
 });
 
 check('the tooltip keeps the reference card shape and the disclosure stays reachable', () => {
-  // two visible lines (title + quota note), like the reference tooltip
-  assert.match(src, /h\('span', \{ className: `\$\{P\}-tipTitle` \}, t\('fast'\)\)/, 'title line');
-  assert.match(src, /h\('span', null, t\('usage'\)\)/, 'secondary line');
+  // two visible lines (title + quota note), like the reference tooltip.
+  // The effort area is English in every locale, so these are literal strings.
+  assert.match(src, /h\('span', \{ className: `\$\{P\}-tipTitle` \}, '1\.5x speed'\)/, 'title line');
+  assert.match(src, /h\('span', null, 'Uses more quota'\)/, 'secondary line');
   // the "visual only" note is not deleted, only demoted to assistive tech
-  assert.match(src, /h\('span', \{ className: `\$\{P\}-sr` \}, t\('visual'\)\)/, 'sr-only disclosure');
+  assert.match(src, /h\('span', \{ className: `\$\{P\}-sr` \}, '\(Visual only\)'\)/, 'sr-only disclosure');
   assert.match(src, /'aria-describedby': 'cmes-fast-tip'/, 'button points at the tooltip');
 });
 
