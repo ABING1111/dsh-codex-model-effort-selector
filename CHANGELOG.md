@@ -3,10 +3,34 @@
 本项目遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
-## [Unreleased]
+## [1.1.3] — 2026-12-08
+
+### 新增
+
+- **多团队协作（Agent Teams）开关**。DSH 0.2.2 把这个开关放在官方模型菜单的根面板
+  （`conversation.input.model.options` 子槽）里，而本插件整体接管了那个菜单，开关随之消失。
+  现在在**推理滑条下方**重建这一行（34px，样式照官方：13/20、`--dsw-radius-md`、8px 内缩、
+  hover 走 `--dsw-alias-interactive-bg-hover`、开关 32×18、`role="switch"` + `aria-checked`）。
+  - **版本门槛用能力探测**：`useProjection('agentTeam')` 有值**且** `remote.agentTeams` 可达才显示；
+    旧版宿主不提供 `useProjection`，整行不渲染、强度面板保持 104px。
+  - **写入用官方同一动词**：`remote.agentTeams.setEnabled(sessionId, enabled)`（惰性
+    `ctx.inject`，不加入静态 inject，旧版插件照常加载）。失败复用菜单已有的红色状态条。
+  - 面板高度 104 → 138px（`TEAM_PANE_H` 一个常量，弹层与面板同时长）。
+  - 已知差异：官方关闭时会弹确认框（属 agent-team 插件私有状态，外部拿不到），这里直接生效、失败才报错。
 
 ### 修复
 
+- **DSH 0.2.2-rc.5 升级后弹层定位错乱（弹到触发器上方很远）**。0.2.2 给 composer 的
+  `.composerSeat` 加了 `will-change: transform`，使输入区成为 `position: fixed` 的**包含块**；
+  插件原本用 `getBoundingClientRect()` 的视口坐标摆放 `position:fixed` 弹层，坐标被浏览器按包含块
+  重新解释，于是飞走。现在在根节点里放一个 **0 宽、不可见的 `position:fixed` 探针**，它的
+  `getBoundingClientRect()` 就是包含块本身 —— 于是 `--cmes-left / --cmes-bottom` 换算成包含块相对值，
+  高度夹取改用新的 `--cmes-room`（触发器上方实测空间）。无包含块时探针量到视口，公式自动退化，
+  **向后兼容 0.2.1 及更早版本**。Fast 悬浮提示（`positionTip()`）一并改用同一探针换算。
+- **测试套件适配 0.2.2 的压缩发布包**：`slots-integration.mjs` 现在按 4 字节对齐读取 asar 文件
+  （旧读取在 0.2.2 上头部长度 mod 4 ≠ 0 时整体偏移，`JSON.parse` 失败）、识别新的
+  `@deepseek-ai/dsh-desktop-runtime` 包名，并用空白/引号容错的正则匹配压缩后的
+  `const inject=[...]`、子槽声明与 runner 的 priority 重排。
 - **关掉插件后，消息栏里的模型选择器整个消失（官方那颗也不回来）**。
   插件开着时一切正常；一旦关闭，composer 里的模型选择器**什么都不剩**。
   - 根因：**子槽位的声明是独占的**。`conversation.input.model.label` 这个子槽，
