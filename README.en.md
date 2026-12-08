@@ -5,10 +5,10 @@
 > it replaces the compact model seat above the composer with a Codex-style
 > popover — one trigger, two panes.
 
-![version](https://img.shields.io/badge/version-1.1.2-blue?style=flat-square)
+![version](https://img.shields.io/badge/version-1.1.3-blue?style=flat-square)
 ![license](https://img.shields.io/badge/license-MIT-green?style=flat-square)
 ![tests](https://img.shields.io/badge/tests-120%20passing-brightgreen?style=flat-square)
-![dsh](https://img.shields.io/badge/DSH-0.2.1--rc.2-5b6ef5?style=flat-square)
+![dsh](https://img.shields.io/badge/DSH-0.2.2--rc.5-5b6ef5?style=flat-square)
 ![platform](https://img.shields.io/badge/platform-Windows-0078d4?style=flat-square)
 
 ![Rendered preview of the plugin](docs/images/hero.png)
@@ -233,7 +233,7 @@ dsh plugin --profile desktop list | Select-String codex-model-effort
 
 | Item | Notes |
 |---|---|
-| DSH | Verified on **DSH Desktop 0.2.1-rc.2 (Windows)**; `0.2.0-rc.2` still works |
+| DSH | Verified on **DSH Desktop 0.2.2-rc.5 / 0.2.1-rc.2 (Windows)**; `0.2.0-rc.2` still works. 0.2.2's composer is a `position:fixed` containing block, so the popover measures it with a fixed probe (backward compatible) |
 | Runtime dependencies | **None** (`client.js` is hand-written, zero-build, zero third-party code) |
 | Theme | Follows DSH theme tokens (`--dsw-*`), falling back to neutral grey + `#4d93f8` |
 | Platform | Verified on Windows; other platforms untested |
