@@ -298,18 +298,18 @@ window.__ModuleLoader__.load({
 .${P}-root button{font:inherit;cursor:pointer;border:0;background:transparent;color:inherit}
 
 /* ---------- trigger (collapsed seat) ---------- */
-.${P}-trigger{display:inline-flex;align-items:center;gap:5px;max-width:250px;height:28px;padding:0 7px;border-radius:8px;color:var(--dsw-alias-label-caption);font-size:13px!important}
+.${P}-trigger{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 7px;border-radius:8px;color:var(--dsw-alias-label-caption);font-size:13px!important}
 .${P}-trigger:hover:not(:disabled){background:var(--dsw-alias-interactive-bg-hover)}
 .${P}-trigger:disabled{cursor:default;opacity:.55}
 .${P}-trigger:focus-visible{outline:2px solid var(--dsw-focus-ring-color,var(--dsw-alias-state-business-primary));outline-offset:2px}
 .${P}-bolt{width:14px;height:16px;flex:none;color:var(--dsw-alias-label-primary);fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round}
 .${P}-trigger.fast .${P}-bolt{fill:currentColor;stroke-width:.7}
 .${P}-iconSmall{width:14px;height:14px;flex:none}
-/* The caption is the ONLY part allowed to shrink: the model name truncates with
-   an ellipsis while the level keeps its (two) characters. They used to share one
-   truncating box, so with a long model name — and with Fast on, which costs
-   another ~21px for the ⚡ — the level slid past the ellipsis and disappeared. */
-.${P}-caption{flex:0 1 auto;display:var(--dsh-composer-model-text-display,inline);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+/* The model name is shown IN FULL — never truncated. The caption hugs its
+   whole text (flex:0 0 auto, no ellipsis) and the trigger grows to fit it; the
+   level label is still a SIBLING (flex:none) so it always stays visible even
+   when Fast adds the ⚡. */
+.${P}-caption{flex:0 0 auto;display:var(--dsh-composer-model-text-display,inline);white-space:nowrap}
 .${P}-triggerEffort{flex:none;display:var(--dsh-composer-model-text-display,inline);white-space:nowrap;color:var(--${P}-ink,var(--dsw-alias-label-caption));transition:color .2s ease}
 .${P}-compact{display:var(--dsh-composer-model-icon-display,none)}
 .${P}-chev{width:12px;height:12px;flex:none;color:var(--dsw-alias-label-caption);transition:transform .12s ease}
@@ -360,11 +360,11 @@ window.__ModuleLoader__.load({
 .${P}-tool svg{width:16px;height:16px}
 .${P}-fast.active{color:var(--${P}-accent,#3988f6)}
 .${P}-popover.peak .${P}-fast.active{color:var(--${P}-accentPeak,#9b48eb)}
-.${P}-modelLink{position:absolute;left:43px;right:43px;top:8px;height:42px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px 4px;border-radius:5px;transition:opacity .2s ease}
+.${P}-modelLink{position:absolute;left:43px;right:43px;top:6px;height:auto;min-height:42px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:2px 4px;border-radius:5px;transition:opacity .2s ease}
 .${P}-modelLink:hover{background:var(--dsw-alias-interactive-bg-hover)}
 .${P}-heading{display:flex;gap:3px;justify-content:center;align-items:center;max-width:100%;height:20px;color:var(--${P}-ink,#3989e9);font-size:14px;line-height:20px;white-space:nowrap;transition:color .2s ease}
 .${P}-heading svg{width:10px;height:10px;color:var(--dsw-alias-label-caption)}
-.${P}-modelName{display:block;max-width:100%;height:18px;color:var(--dsw-alias-label-secondary);font-size:12px;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.${P}-modelName{display:block;max-width:100%;color:var(--dsw-alias-label-secondary);font-size:12px;line-height:16px;white-space:normal;overflow-wrap:break-word;word-break:break-word;text-align:center}
 .${P}-warning{position:absolute;left:29px;right:29px;top:20px;text-align:center;line-height:18px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s ease}
 .${P}-warning span{display:inline-block;background:linear-gradient(90deg,var(--${P}-warnHi,#a965dd) 0%,var(--${P}-warnHi,#a965dd) 42%,var(--${P}-warnLo,#653780) 50%,var(--${P}-warnHi,#a965dd) 58%,var(--${P}-warnHi,#a965dd) 100%);background-size:300% 100%;background-position:0 0;background-clip:text;-webkit-background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
 .${P}-popover.message .${P}-modelLink,.${P}-popover.message .${P}-tool{opacity:0;pointer-events:none}

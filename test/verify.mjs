@@ -542,8 +542,9 @@ check('FIX: reset works for providers that declare no default effort', () => {
 check('FIX: a long model name truncates instead of hiding the level', () => {
   // The name and the level used to share ONE truncating box, so a long name —
   // and Fast on, which spends another ~21px on the ⚡ — pushed the level past
-  // the ellipsis and the level vanished from the collapsed seat.
-  assert.match(src, /\.\$\{P\}-caption\{flex:0 1 auto;/, 'the caption is the shrinking item');
+  // the model name is now shown IN FULL (no ellipsis), and the level stays a
+  // SIBLING of the caption so it never gets swallowed by a long name.
+  assert.match(src, /\.\$\{P\}-caption\{flex:0 0 auto;/, 'the caption hugs its full text (no shrink)');
   assert.match(src, /\.\$\{P\}-triggerEffort\{flex:none;/, 'the level never shrinks');
   // structurally: the level span is a SIBLING of the caption, not a child of it
   assert.match(src, /className: `\$\{P\}-caption`\s*\}\s*,\s*modelName\)\s*,\s*triggerLabel\s*\? h\('span', \{ className: `\$\{P\}-triggerEffort` \}, triggerLabel\)/s,

@@ -3,6 +3,15 @@
 本项目遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [1.1.5] — 2026-12-08
+
+### 修复
+
+- **模型名完整展示，不再被截断/收缩**。收起态触发器去掉 `max-width:250px` 与省略号，caption 改为
+  `flex:0 0 auto`（按内容取宽，档位标签仍是独立的 `flex:none` 兄弟节点，长名字也不会把档位挤没）；
+  弹层里模型名改为自动换行（`white-space:normal` + `overflow-wrap:break-word`，去掉 `text-overflow:ellipsis`），
+  `modelLink` 高度自适应，过长时在弹层内换行而不是省略。
+
 ## [1.1.4] — 2026-12-08
 
 ### 变更
