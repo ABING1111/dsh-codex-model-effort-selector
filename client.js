@@ -557,9 +557,13 @@ body[data-ds-dark-theme] .${P}-root{
   --${P}-warnLo:#f3e6ff;
   /* the Ultra gradient keeps its hue arc but every stop clears the track */
   --${P}-peakGradient:linear-gradient(90deg,#3e89ff 0%,#438bff 10%,#518dff 20%,#668bff 30%,#7c8aff 40%,#9386ff 50%,#a084ff 55%,#a785ff 60%,#b085ff 65%,#b087ff 70%,#af8bff 75%,#ae8fff 80%,#ae91ff 85%,#af95ff 93%,#b296fe 100%);
-  /* Ultra's elevation stroke reads at dark contrast */
-  --dsw-elevation-stroke-color:rgba(176,133,255,.45);
+  /* The model panel's hairline follows the shipped dark menu stroke
+     (--dsw-alias-border-l3, a neutral white veil) — no violet tint. */
+  --dsw-elevation-stroke-color:var(--dsw-alias-border-l3,rgba(255,255,255,.16));
 }
+/* The Ultra (peak) panel used a violet hairline in light mode; in dark it keeps
+   the same neutral stroke as every other stop, so no purple edge shows. */
+body[data-ds-dark-theme] .${P}-popover.peak{--dsw-elevation-stroke-color:var(--dsw-alias-border-l3,rgba(255,255,255,.16))}
 `;
 
     /* ------------------------------------------------------------------ *

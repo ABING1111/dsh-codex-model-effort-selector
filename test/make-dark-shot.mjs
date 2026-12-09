@@ -137,7 +137,7 @@ const DARK_TOKENS = `
   --cmes-accent:#7aaaff;--cmes-accentPeak:#c39bff;--cmes-accentHalo:rgba(122,170,255,.20);
   --cmes-warnHi:#c39bff;--cmes-warnLo:#f3e6ff;
   --cmes-peakGradient:${PEAK_GRADIENT};
-  --dsw-elevation-stroke-color:rgba(176,133,255,.45)}`;
+  --dsw-elevation-stroke-color:rgba(255,255,255,.16)}`;
 const HARNESS = `
 html,body{margin:0;padding:0}
 body{background:#0f0f12;font-family:var(--dsw-font-family,system-ui);-webkit-font-smoothing:antialiased}

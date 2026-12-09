@@ -3,6 +3,15 @@
 本项目遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [未发布]
+
+### 修复
+
+- **深色模式下模型面板的紫色边框已移除**。深色主题的 `--dsw-elevation-stroke-color`
+  不再写死紫罗兰 `rgba(176,133,255,.45)`，改用官方深色菜单描边 `--dsw-alias-border-l3`
+  （中性白 16%，带兜底）；Ultra(peak) 面板在深色下也统一为同一条中性描边。浅色主题的
+  Ultra 紫色描边保持不变。
+
 ## [1.1.5] — 2026-12-08
 
 ### 修复

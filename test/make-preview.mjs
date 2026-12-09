@@ -326,7 +326,7 @@ const html = `<!DOCTYPE html>
   --cmes-accentHalo:rgba(122,170,255,.20);
   --cmes-warnHi:#c39bff;--cmes-warnLo:#f3e6ff;
   --cmes-peakGradient:linear-gradient(90deg,#3e89ff 0%,#438bff 10%,#518dff 20%,#668bff 30%,#7c8aff 40%,#9386ff 50%,#a084ff 55%,#a785ff 60%,#b085ff 65%,#b087ff 70%,#af8bff 75%,#ae8fff 80%,#ae91ff 85%,#af95ff 93%,#b296fe 100%);
-  --dsw-elevation-stroke-color:rgba(176,133,255,.45);
+  --dsw-elevation-stroke-color:rgba(255,255,255,.16);
 }
 </style>
 </head><body>
