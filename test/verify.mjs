@@ -297,6 +297,41 @@ check('in-flight commits coalesce instead of being dropped', () => {
   assert.match(src, /while \(pendingRef\.current\)/, 'queued intent is drained');
 });
 
+// Dispatch before the first select() settles, while the snapshot still says low.
+for (const [name, fail, keys, last] of [
+  ['returning to the saved effort supersedes queued changes', false, ['End', 'ArrowRight', 'Home'], 'low'],
+  ['a rejected write does not discard the latest effort', true, ['End', 'ArrowRight'], 'medium']
+]) {
+  const efforts = ['low', 'medium', 'high'].map(id => ({ id, name: id }));
+  const snapshot = {
+    current: { provider: 'p', model: 'm', reasoningEffort: 'low' },
+    groups: [{ id: 'p', name: 'P', models: [{ id: 'm', name: 'M', reasoning: { efforts } }] }],
+    status: 'ready'
+  };
+  const calls = [];
+  const seat = registered.Comp({
+    ...registered.def.inject('session-1'), t: key => key,
+    directory: { getSnapshot: () => snapshot },
+    select: async next => {
+      calls.push(next.reasoningEffort);
+      if (fail && calls.length === 1) throw new Error('first write failed');
+      return { ok: true };
+    }
+  });
+  function slider(node) {
+    if (node?.props?.role === 'slider') return node;
+    return node?.kids?.map(slider).find(Boolean);
+  }
+  const rail = slider(seat);
+  for (const key of keys) rail.props.onKeyDown({ key, preventDefault() {} });
+  const immediate = [...calls];
+  await new Promise(resolve => setImmediate(resolve));
+  check(name, () => {
+    assert.deepEqual(immediate, ['high'], 'only one write at a time');
+    assert.deepEqual(calls, ['high', last]);
+  });
+}
+
 check('model search is a case-insensitive ordered subsequence', () => {
   assert.match(src, /name\.includes\(q\)/, 'substring pass');
   assert.match(src, /for \(const ch of name\) if \(ch === q\[i\]\) i\+\+;/, 'subsequence pass');

@@ -909,6 +909,7 @@ body[data-ds-dark-theme] .${P}-popover.peak{--dsw-elevation-stroke-color:var(--d
         mountedRef.current = true;
         return () => {
           mountedRef.current = false;
+          pendingRef.current = null;
           timersRef.current.forEach(clearTimeout);
         };
       }, []);
@@ -1018,13 +1019,15 @@ body[data-ds-dark-theme] .${P}-popover.peak{--dsw-elevation-stroke-color:var(--d
           while (pendingRef.current) {
             const want = pendingRef.current;
             pendingRef.current = null;
-            const result = await select(want);
-            if (result && !result.ok) throw new Error(result.error?.message || t('failed'));
-            if (result === undefined) throw new Error(t('unavailable'));
+            try {
+              const result = await select(want);
+              if (result && !result.ok) throw new Error(result.error?.message || t('failed'));
+              if (result === undefined) throw new Error(t('unavailable'));
+            } catch (cause) {
+              // A failed write must not discard a newer choice queued during await.
+              if (!pendingRef.current && mountedRef.current) setError(cause?.message || t('failed'));
+            }
           }
-        } catch (cause) {
-          pendingRef.current = null;
-          if (mountedRef.current) setError(cause?.message || t('failed'));
         } finally {
           busyRef.current = false;
           if (mountedRef.current) {
@@ -1038,7 +1041,8 @@ body[data-ds-dark-theme] .${P}-popover.peak{--dsw-elevation-stroke-color:var(--d
       function chooseEffort(id) {
         if (!selection || disabled || !efforts.some(e => e.id === id)) return;
         showEffort(id);
-        if (id !== savedEffort) void commit({ ...selection, reasoningEffort: id });
+        // While a write is pending the snapshot can still show the old effort.
+        if (busyRef.current || id !== savedEffort) void commit({ ...selection, reasoningEffort: id });
         else { previewRef.current = null; setPreview(null); }
       }
 
